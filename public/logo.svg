@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 450" role="img" aria-label="Mihret Fashion">
+  <defs>
+    <linearGradient id="mGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d81b60"/>
+      <stop offset=".5" stop-color="#a80e52"/>
+      <stop offset="1" stop-color="#6f0936"/>
+    </linearGradient>
+    <linearGradient id="orangeGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb14d"/>
+      <stop offset=".45" stop-color="#ff6a00"/>
+      <stop offset="1" stop-color="#ff8c1a"/>
+    </linearGradient>
+    <linearGradient id="pinkGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff8ab8"/>
+      <stop offset=".45" stop-color="#ec2d8a"/>
+      <stop offset="1" stop-color="#ff5fa2"/>
+    </linearGradient>
+    <linearGradient id="creamGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff0e8"/>
+      <stop offset="1" stop-color="#ffc9d8"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b30c55"/>
+      <stop offset="1" stop-color="#7a0a3d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- mannequin dress form -->
+  <g>
+    <circle cx="355" cy="18" r="7" fill="#a80e52"/>
+    <rect x="351" y="24" width="8" height="16" rx="2" fill="#a80e52"/>
+    <path d="M330 42 L380 42 L392 96 C398 132 400 150 372 158 L338 158 C310 150 312 132 318 96 Z" fill="url(#mGrad)"/>
+    <path d="M340 44 Q355 55 370 44" fill="none" stroke="#f2a0bd" stroke-width="2"/>
+  </g>
+
+  <!-- flowing chiffon from the mannequin -->
+  <path d="M362 58 C296 84 238 138 240 188 C241 226 306 228 356 202 C414 172 466 192 506 262 C462 130 440 74 362 58 Z" fill="url(#orangeGrad)" opacity="0.96"/>
+  <path d="M370 68 C312 100 272 148 276 190 C284 222 348 226 390 200 C430 174 452 182 478 234 C442 118 424 82 370 68 Z" fill="url(#pinkGrad)"/>
+  <path d="M374 80 C330 118 300 152 304 190 C320 210 356 210 382 194 C414 175 436 182 452 212 C424 116 412 94 374 80 Z" fill="url(#creamGrad)"/>
+  <path d="M474 246 C436 262 396 252 358 218" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- calligraphic M -->
+  <path d="M116 152 C96 152 72 140 76 106 C82 44 148 42 190 130 L206 170 C214 196 238 190 246 150 L258 94 C264 56 304 54 318 92"
+        fill="none" stroke="url(#mGrad)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M206 160 C198 232 152 268 86 252 C46 243 42 208 84 206"
+        fill="none" stroke="url(#mGrad)" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- wordmark -->
+  <text x="74" y="338" font-family="'Playfair Display',Georgia,'Times New Roman',serif" font-size="84" font-weight="800" fill="url(#textGrad)" textLength="330" lengthAdjust="spacingAndGlyphs">Mihret</text>
+  <g transform="translate(429 309)">
+    <ellipse rx="6" ry="14" fill="#ff6a00"/>
+    <ellipse rx="6" ry="14" fill="#d81b60" transform="rotate(90)"/>
+    <circle r="4.5" fill="#ff6a00"/>
+  </g>
+  <text x="48" y="382" font-family="'Playfair Display',Georgia,serif" font-size="21" font-weight="700" letter-spacing="17" fill="#a80e52">FASHION</text>
+  <line x1="30" y1="376" x2="58" y2="376" stroke="#a80e52" stroke-width="2.5"/>
+  <line x1="452" y1="376" x2="478" y2="376" stroke="#a80e52" stroke-width="2.5"/>
+
+  <!-- orange underline swoosh -->
+  <path d="M118 424 C208 448 306 438 386 392" fill="none" stroke="url(#orangeGrad)" stroke-width="7" stroke-linecap="round"/>
+</svg>

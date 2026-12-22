@@ -4,7 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  openGraph: { title: "Mihret Fashion", images: ["/images/hero-model.jpg"], type: "website" },
+  openGraph: { title: "Mihret Fashion", images: ["/images/dresses/teal-tropical-2.jpg"], type: "website" },
+  twitter: { card: "summary_large_image" },
   title: "Mihret Fashion — Premium Chiffon Dresses in Ethiopia",
   description:
     "Shop 20+ authentic Ethiopian chiffon kemis & netela dresses. Prices 4000-7000 ETB. Delivery across Ethiopia.",

@@ -25,16 +25,6 @@ const PAYMENTS = ALL_PAYMENTS.map((p) => ({
 
 const CITIES = ["Addis Ababa", "Adama", "Hawassa", "Bahir Dar", "Mekelle", "Gondar", "Dire Dawa", "Jimma", "Hosanna", "Other"];
 
-function Stars({ v }: { v: number }) {
-  return (
-    <div className="flex items-center gap-0.5" aria-label={`${v} stars`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={`text-[13px] ${i <= Math.round(v) ? "text-amber-400" : "text-gray-300"}`}>★</span>
-      ))}
-    </div>
-  );
-}
-
 function SectionHead({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) {
   return (
     <div className="mx-auto mb-10 max-w-2xl text-center">
@@ -86,7 +76,7 @@ export default function MihretApp() {
   const [maxPrice, setMaxPrice] = useState(7000);
   const [cartOpen, setCartOpen] = useState(false);
   const [quick, setQuick] = useState<ProductType | null>(null);
-  const [quickSize, setQuickSize] = useState("M");
+  const [quickSize, setQuickSize] = useState("");
   const [quickQty, setQuickQty] = useState(1);
   const [withNetela, setWithNetela] = useState(false);
   const quickVariant = quick ? PRODUCTS.find((x) => x.netelaOf === quick.id) : undefined;
@@ -171,7 +161,6 @@ export default function MihretApp() {
     list = list.filter((p) => p.price <= maxPrice);
     if (sort === "low") list.sort((a, b) => a.price - b.price);
     if (sort === "high") list.sort((a, b) => b.price - a.price);
-    if (sort === "rating") list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     if (sort === "new") list.sort((a, b) => Number(b.isNew ?? false) - Number(a.isNew ?? false));
     return list;
   }, [PRODUCTS, cat, color, query, sort, maxPrice]);
@@ -188,12 +177,16 @@ export default function MihretApp() {
   const total = subtotal + delivery;
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
 
-  const addToCart = (id: number, size = "M", qty = 1) => {
+  const addToCart = (id: number, size: string, qty = 1): boolean => {
+    if (!size) {
+      setToast(t("Please select a size"));
+      return false;
+    }
     const prod = PRODUCTS.find((x) => x.id === id);
     const inBag = cart.filter((c) => c.id === id).reduce((n, c) => n + c.qty, 0);
     if (prod?.stock !== undefined && inBag + qty > prod.stock) {
       setToast(prod.stock === 0 ? t("Sorry, this dress is sold out") : lang === "am" ? `${prod.stock} ብቻ ቀርተዋል` : `Only ${prod.stock} left in stock`);
-      return;
+      return false;
     }
     setCart((prev) => {
       const ex = prev.find((c) => c.id === id && c.size === size);
@@ -202,10 +195,18 @@ export default function MihretApp() {
     });
     const p = PRODUCTS.find((x) => x.id === id);
     setToast(lang === "am" ? `“${p ? nm(p) : ""}” (${size}) ወደ ቦርሳ ተጨምሯል` : `Added “${p?.name}” (${size}) to bag`);
+    return true;
   };
 
   const toggleWish = (id: number) => {
     setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]));
+  };
+
+  const openQuickView = (product: ProductType) => {
+    setQuick(product);
+    setQuickSize("");
+    setQuickQty(1);
+    setWithNetela(false);
   };
 
   const placeOrder = async () => {
@@ -373,10 +374,10 @@ export default function MihretApp() {
             <div className="chiffon-silk absolute -inset-6 rounded-[3rem] opacity-90 blur-[1px]" />
             <div className="absolute -left-4 top-8 hidden rotate-[-8deg] rounded-2xl bg-white/90 px-4 py-2 text-xs font-bold text-[#7a0a3d] shadow-xl backdrop-blur sm:block">{t("✨ 100% Premium Chiffon")}</div>
             <div className="absolute -right-2 bottom-16 hidden rotate-[6deg] rounded-2xl bg-[#4a0626] px-4 py-2 text-xs font-bold text-white shadow-xl sm:block">{t("From 4,000 ETB 🇪🇹")}</div>
-            <img src="/images/dresses/teal-tropical.jpg" alt="Entoto teal tropical chiffon dress" fetchPriority="high" decoding="async" className="animate-floaty relative h-[420px] w-full rounded-[2.5rem] border-8 border-white/80 object-cover object-top shadow-2xl sm:h-[540px]" />
+            <img src="/images/dresses/teal-tropical-2.jpg" alt="Entoto teal tropical chiffon dress" fetchPriority="high" decoding="async" className="animate-floaty relative h-[420px] w-full rounded-[2.5rem] border-8 border-white/80 object-cover object-top shadow-2xl sm:h-[540px]" />
             <div className="absolute -bottom-5 left-6 right-6 flex items-center justify-between rounded-2xl bg-white/95 px-5 py-3 shadow-xl backdrop-blur">
-              <div><div className="text-sm font-extrabold text-[#7a0a3d]">{nm(PRODUCTS[0])}</div><div className="text-xs text-gray-500">{t("Customer favourites")}</div></div>
-              <div className="text-right"><div className="font-serif-d text-xl font-extrabold text-[#c40e5c]">{money(PRODUCTS[0].price)}</div><button onClick={() => addToCart(1)} className="rounded-full bg-[#c40e5c] px-4 py-1 text-xs font-bold text-white">{t("+ Add")}</button></div>
+              <div><div className="text-sm font-extrabold text-[#7a0a3d]">{nm(PRODUCTS[0])}</div><div className="text-xs text-gray-500">{t("Featured design")}</div></div>
+              <div className="text-right"><div className="font-serif-d text-xl font-extrabold text-[#c40e5c]">{money(PRODUCTS[0].price)}</div><button onClick={() => openQuickView(PRODUCTS[0])} className="rounded-full bg-[#c40e5c] px-4 py-1 text-xs font-bold text-white">{t("Choose size")}</button></div>
             </div>
           </div>
         </div>
@@ -416,10 +417,10 @@ export default function MihretApp() {
         <SectionHead kicker={t("Curated for you")} title={t("Our Collections")} sub={t("Four signature worlds — from church-morning whites to runway pinks.")} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { t: "Traditional Dresses", img: "/images/dress-red.jpg", c: "Traditional Netela", d: "Axum & Lalibela tibeb" },
-            { t: "Modern Dresses", img: "/images/dresses/teal-tropical.jpg", c: "Modern Chiffon", d: "Tropical & floral" },
-            { t: "Chiffon Fabrics", img: "/images/dresses/teal-floral.jpg", c: "Festival Netela", d: "Featherlight chiffon" },
-            { t: "Special Designs", img: "/images/dresses/sky-blue.jpg", c: "Premium Chiffon", d: "Sky blue & palm" },
+            { t: "Traditional Dresses", img: "/images/dress-red-2.jpg", c: "Traditional Netela", d: "Axum & Lalibela tibeb" },
+            { t: "Modern Dresses", img: "/images/dresses/teal-tropical-2.jpg", c: "Modern Chiffon", d: "Tropical & floral" },
+            { t: "Chiffon Fabrics", img: "/images/extra/photo_3_2026-12-04_21-56-37.jpg", c: "Festival Netela", d: "Featherlight chiffon" },
+            { t: "Special Designs", img: "/images/dresses/navy-palm-2.jpg", c: "Premium Chiffon", d: "Sky blue & palm" },
           ].map((c) => (
             <button key={c.t} onClick={() => { setCat(c.c); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }} className="group relative h-72 overflow-hidden rounded-3xl text-left shadow-lg">
               <img src={c.img} alt={c.t} className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-110 group-active:scale-105" loading="lazy" />
@@ -459,7 +460,7 @@ export default function MihretApp() {
                   <input type="range" min={4000} max={7000} step={100} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-28 accent-[#c40e5c]" />
                 </label>
                 <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-full border border-pink-200 bg-white px-3 py-2 text-xs font-bold text-[#7a0a3d] outline-none">
-                  <option value="featured">{t("Featured")}</option><option value="low">{t("Price: Low → High")}</option><option value="high">{t("Price: High → Low")}</option><option value="rating">{t("Top Rated")}</option><option value="new">{t("Newest")}</option>
+                  <option value="featured">{t("Featured")}</option><option value="low">{t("Price: Low → High")}</option><option value="high">{t("Price: High → Low")}</option><option value="new">{t("Newest")}</option>
                 </select>
               </div>
             </div>
@@ -483,11 +484,11 @@ export default function MihretApp() {
                     <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-300 active:scale-105 sm:group-hover:scale-108" />
                     <div className="absolute left-2.5 top-2.5 flex flex-col gap-1.5">
                       {p.stock === 0 ? <span className="rounded-full bg-gray-800 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">{t("Sold out")}</span>
-                        : p.isBestSeller ? <span className="rounded-full bg-[#c40e5c] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">{t("Best Seller")}</span>
+                        : p.isBestSeller ? <span className="rounded-full bg-[#c40e5c] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">{t("Featured")}</span>
                         : p.isNew ? <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#c40e5c]">{t("New")}</span> : null}
                     </div>
                     <button onClick={() => toggleWish(p.id)} aria-label="wishlist" className={`absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full shadow transition ${wishlist.includes(p.id) ? "bg-[#c40e5c] text-white" : "bg-white/90 text-[#7a0a3d] hover:bg-white"}`}>{wishlist.includes(p.id) ? "♥" : "♡"}</button>
-                    <button onClick={() => { setQuick(p); setQuickSize("M"); setQuickQty(1); setWithNetela(false); }} className="absolute inset-x-3 bottom-3 rounded-full bg-[#4a0626]/90 py-2 text-xs font-bold text-white opacity-100 backdrop-blur transition sm:opacity-0 sm:group-hover:opacity-100">{t("👁 Quick View")}</button>
+                    <button onClick={() => openQuickView(p)} className="absolute inset-x-3 bottom-3 rounded-full bg-[#4a0626]/90 py-2 text-xs font-bold text-white opacity-100 backdrop-blur transition sm:opacity-0 sm:group-hover:opacity-100">{t("👁 Quick View")}</button>
                   </div>
                   <div className="p-3.5 sm:p-4">
                     <div className="flex items-center justify-between">
@@ -497,10 +498,9 @@ export default function MihretApp() {
                     <h3 className="mt-2 line-clamp-1 font-serif-d text-[15px] font-bold text-[#4a0626] sm:text-[16px]">{nm(p)}</h3>
                     <div className="text-[11px] font-semibold text-[#c40e5c]/80">{p.amharic} • {t(p.tibeb)}</div>
                     {PRODUCTS.some((x) => x.netelaOf === p.id) && <div className="mt-0.5 text-[11px] font-semibold text-gray-500">{t("Netela set also available")}</div>}
-                    {SITE.showReviews && !!p.reviews && <div className="mt-1.5 flex items-center gap-1.5"><Stars v={p.rating ?? 0} /><span className="text-[11px] text-gray-500">({p.reviews})</span></div>}
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                       <div><span className="font-serif-d text-[17px] font-extrabold text-[#c40e5c] sm:text-lg">{money(p.price)}</span>{p.oldPrice && <div className="text-[11px] text-gray-400 line-through">{money(p.oldPrice)}</div>}</div>
-                      <button onClick={() => addToCart(p.id)} className="min-h-11 w-full rounded-full bg-[#4a0626] px-4 py-2.5 text-sm font-bold sm:w-auto text-white transition hover:bg-[#c40e5c]">{t("+ Add")}</button>
+                      <button onClick={() => openQuickView(p)} className="min-h-11 w-full rounded-full bg-[#4a0626] px-4 py-2.5 text-sm font-bold sm:w-auto text-white transition hover:bg-[#c40e5c]">{t("Choose size")}</button>
                     </div>
                   </div>
                 </div>
@@ -537,7 +537,7 @@ export default function MihretApp() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               {PRODUCTS.filter((p) => p.color === "white" && !p.netelaOf).slice(0, 2).concat(PRODUCTS.filter((p) => p.color === "red" && !p.netelaOf).slice(0, 2)).map((p) => (
-                <button key={p.id} onClick={() => { setQuick(p); setQuickSize("M"); setQuickQty(1); setWithNetela(false); }} className="group overflow-hidden rounded-2xl bg-white/10 backdrop-blur">
+                <button key={p.id} onClick={() => openQuickView(p)} className="group overflow-hidden rounded-2xl bg-white/10 backdrop-blur">
                   <img src={p.image} alt={p.name} className="h-44 w-full object-cover object-top transition-transform duration-300 group-hover:scale-105 group-active:scale-105 sm:h-52" loading="lazy" />
                   <div className="p-3 text-left"><div className="truncate text-xs font-bold">{nm(p)}</div><div className="text-sm font-extrabold text-pink-200">{money(p.price)}</div></div>
                 </button>
@@ -551,14 +551,14 @@ export default function MihretApp() {
       <section className="bg-[#fff1ec] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div><div className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c40e5c]">{t("Most loved ♥")}</div><h2 className="font-serif-d text-3xl font-extrabold text-[#7a0a3d] sm:text-4xl">{t("Best Sellers")}</h2></div>
-            <button onClick={() => { setSort("rating"); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-full border-2 border-[#7a0a3d] px-5 py-2 text-sm font-bold text-[#7a0a3d]">{t("View all →")}</button>
+            <div><div className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c40e5c]">{t("Curated styles")}</div><h2 className="font-serif-d text-3xl font-extrabold text-[#7a0a3d] sm:text-4xl">{t("Featured styles")}</h2></div>
+            <button onClick={() => { setSort("featured"); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-full border-2 border-[#7a0a3d] px-5 py-2 text-sm font-bold text-[#7a0a3d]">{t("View all →")}</button>
           </div>
           <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
             {best.map((p) => (
               <div key={p.id} className="w-[240px] shrink-0 overflow-hidden rounded-3xl border border-pink-100 bg-white shadow sm:w-[260px]">
-                <div className="relative h-64 overflow-hidden"><img src={p.image} alt={p.name} className="h-full w-full object-cover object-top" loading="lazy" /><span className="absolute left-3 top-3 rounded-full bg-[#f2559b] px-3 py-1 text-[10px] font-extrabold uppercase text-white">{t("★ Best")}</span></div>
-                <div className="p-4"><div className="truncate font-serif-d font-bold text-[#4a0626]">{nm(p)}</div><div className="mt-1 flex items-center justify-between"><span className="font-extrabold text-[#c40e5c]">{money(p.price)}</span><button onClick={() => addToCart(p.id)} className="rounded-full bg-[#c40e5c] px-4 py-1.5 text-xs font-bold text-white">{t("Add +")}</button></div></div>
+                <div className="relative h-64 overflow-hidden"><img src={p.image} alt={p.name} className="h-full w-full object-cover object-top" loading="lazy" /><span className="absolute left-3 top-3 rounded-full bg-[#f2559b] px-3 py-1 text-[10px] font-extrabold uppercase text-white">{t("Featured")}</span></div>
+                <div className="p-4"><div className="truncate font-serif-d font-bold text-[#4a0626]">{nm(p)}</div><div className="mt-1 flex items-center justify-between"><span className="font-extrabold text-[#c40e5c]">{money(p.price)}</span><button onClick={() => openQuickView(p)} className="rounded-full bg-[#c40e5c] px-4 py-1.5 text-xs font-bold text-white">{t("Choose size")}</button></div></div>
               </div>
             ))}
           </div>
@@ -571,7 +571,7 @@ export default function MihretApp() {
           <div className="relative">
             <img src="/images/dresses/teal-floral.jpg" alt="Emerald floral chiffon" className="h-[460px] w-full rounded-[2rem] object-cover object-top shadow-2xl" />
             <div className="absolute -bottom-6 -right-2 rounded-3xl bg-white p-5 shadow-2xl sm:right-8">
-              <div className="font-serif-d text-3xl font-black text-[#c40e5c]">♥</div><div className="text-xs font-bold text-gray-500">{t("Customer favourites")}</div>
+              <div className="font-serif-d text-3xl font-black text-[#c40e5c]">♥</div><div className="text-xs font-bold text-gray-500">{t("Featured design")}</div>
             </div>
             <div className="absolute -left-2 top-6 rounded-2xl bg-[#4a0626] px-4 py-2 text-xs font-bold text-white shadow-xl sm:left-6">{t("🧵 Handwoven tibeb")}</div>
           </div>
@@ -593,40 +593,17 @@ export default function MihretApp() {
         </div>
       </section>
 
-      {/* TESTIMONIALS (hidden unless NEXT_PUBLIC_SHOW_REVIEWS=1; replace the sample text with real reviews first) */}
-      {SITE.showReviews && <section className="bg-white py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead kicker="Reviews" title="Loved across Ethiopia" sub="Real messages from our Telegram & shop customers." />
-          <div className="grid gap-4 md:grid-cols-3">
-            {[
-              ["Hanna G.", "Addis Ababa • Bole", "My Timket white netela arrived same day! The chiffon is so light and the gold tibeb glows in photos. Telebirr payment took 1 minute.", "Timket Angel White", 5],
-              ["Meron T.", "Hawassa", "Ordered the Sheba pink bridal for my wedding. The sash, the veil, everything perfect. My photographer asked where it was from!", "Sheba Pink Royal", 5],
-              ["Tigist A.", "Gondar", "Brown coffee-ceremony kemis is my third order. Sizes are true, delivery to Gondar took 3 days with COD. አመሰግናለሁ Mihret!", "Gondar Coffee Brown", 5],
-            ].map(([n, c, t, p, s]) => (
-              <div key={n as string} className="rounded-3xl border border-pink-100 bg-[#fff8f6] p-6">
-                <Stars v={s as number} />
-                <p className="mt-3 text-[14px] leading-relaxed text-[#4a0626]/85">“{t}”</p>
-                <div className="mt-4 flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#c40e5c] to-[#f2559b] font-serif-d text-lg font-bold text-white">{(n as string)[0]}</div>
-                  <div><div className="text-sm font-extrabold text-[#4a0626]">{n}</div><div className="text-xs text-gray-500">{c} • bought {p}</div></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>}
-
       {/* GALLERY */}
       <section id="gallery" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <SectionHead kicker="#MihretStyle" title={t("Gallery")} sub={t("Tag @mihretfashion on Instagram & TikTok to get featured.")} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            "/images/dresses/teal-tropical.jpg",
-            "/images/dresses/teal-floral.jpg",
+            "/images/dresses/teal-tropical-2.jpg",
+            "/images/dress-orange-2.jpg",
             "/images/dresses/sky-blue.jpg",
-            "/images/dresses/green-floral.jpg",
-            "/images/dresses/navy-palm.jpg",
-            "/images/dress-red.jpg",
+            "/images/extra/photo_3_2026-12-04_21-56-37.jpg",
+            "/images/extra/photo_6_2026-12-04_21-56-37.jpg",
+            "/images/dresses/navy-palm-2.jpg",
           ].map((src, i) => (
             <div key={i} className={`group relative overflow-hidden rounded-2xl ${i === 0 ? "col-span-2 row-span-2 h-72 sm:h-[380px]" : "h-36 sm:h-[184px]"}`}>
               <img src={src} alt={`Gallery ${i + 1}`} className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-110 group-active:scale-105" loading="lazy" />
@@ -736,11 +713,11 @@ export default function MihretApp() {
             <div className="mt-3 flex gap-2">{["T", "C", "₵", "A", "E", "◉"].map((x, i) => (<span key={i} className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-xs font-black">{x}</span>))}</div>
           </div>
           <div><div className="text-sm font-extrabold uppercase tracking-wider text-pink-200">{t("Shop")}</div><div className="mt-3 grid gap-2 text-[13px] opacity-80">{CATEGORIES.slice(1).map((c) => (<button key={c} onClick={() => { setCat(c); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }} className="text-left hover:text-pink-200">{t(c)}</button>))}</div></div>
-          <div><div className="text-sm font-extrabold uppercase tracking-wider text-pink-200">{t("Help")}</div><div className="mt-3 grid gap-2 text-[13px] opacity-80"><a href="#payments" className="hover:text-pink-200">{t("How to pay with Telebirr")}</a><a href="#payments" className="hover:text-pink-200">{t("Delivery & returns")}</a><a href="#about" className="hover:text-pink-200">{t("Size guide S–XL")}</a><a href="#contact" className="hover:text-pink-200">{t("Contact us")}</a></div></div>
+          <div><div className="text-sm font-extrabold uppercase tracking-wider text-pink-200">{t("Help")}</div><div className="mt-3 grid gap-2 text-[13px] opacity-80"><a href="#payments" className="hover:text-pink-200">{t("How to pay with Telebirr")}</a><a href="#payments" className="hover:text-pink-200">{t("Delivery fees")}</a><a href={`https://t.me/${SITE.telegram}`} className="hover:text-pink-200">{t("Size help on Telegram")}</a><a href="#contact" className="hover:text-pink-200">{t("Contact us")}</a></div></div>
           <div><div className="text-sm font-extrabold uppercase tracking-wider text-pink-200">{t("Contact")}</div><div className="mt-3 space-y-2 text-[13px] opacity-80"><div>📍 {SITE.address}</div><div>📞 {SITE.phone}</div><div>✉️ {SITE.email}</div><div>✈️ Telegram: @{SITE.telegram}</div></div></div>
         </div>
         <div className="mx-auto mt-8 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 pt-5 text-[12px] opacity-60 sm:px-6">
-          <span>{t("© 2018 EC / 2026 Mihret Fashion. All rights reserved. 🇪🇹")}</span>
+          <span>{t("© Mihret Fashion. All rights reserved. 🇪🇹")}</span>
           <span>{t("Made with ♥ in Addis Ababa • Chiffon • Netela • Tibeb")}</span>
         </div>
       </footer>
@@ -764,12 +741,6 @@ export default function MihretApp() {
               <div className="flex items-start justify-between gap-3"><span className="rounded-full bg-pink-50 px-3 py-1 text-[11px] font-extrabold uppercase text-[#c40e5c]">{t(quick.category)}</span><button onClick={() => setQuick(null)} className="grid h-9 w-9 place-items-center rounded-full bg-gray-100">✕</button></div>
               <h3 className="font-serif-d mt-3 text-2xl font-extrabold text-[#4a0626]">{nm(qi)}</h3>
               <div className="text-sm font-bold text-[#c40e5c]">{quick.amharic}</div>
-              {SITE.showReviews && !!quick.reviews && (
-                <div className="mt-2 flex items-center gap-2">
-                  <Stars v={quick.rating ?? 0} />
-                  <span className="text-xs text-gray-500">{quick.rating} • {quick.reviews} reviews • </span>
-                </div>
-              )}
               <div className="mt-1 text-xs text-gray-500">🧵 {t(quick.tibeb)}</div>
               <p className="mt-3 text-sm leading-relaxed text-gray-600">{qi.description}</p>
               {quickVariant && (
@@ -779,11 +750,16 @@ export default function MihretApp() {
                 </div>
               )}
               <a href={`/product/${qi.slug}`} className="mt-1 inline-block text-xs font-bold text-[#c40e5c] underline">{t("View full page →")}</a>
-              <div className="mt-4"><div className="text-xs font-bold uppercase tracking-wider text-gray-500">{t("Select size")}</div><div className="mt-2 flex gap-2">{quick.sizes.map((s) => (<button key={s} onClick={() => setQuickSize(s)} className={`h-10 w-12 rounded-xl text-sm font-bold ${quickSize === s ? "bg-[#4a0626] text-white" : "bg-gray-100"}`}>{s}</button>))}</div></div>
+              <div className="mt-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-gray-500">{t("Select size")}</div>
+                <div className="mt-2 flex gap-2">{quick.sizes.map((s) => (<button key={s} type="button" aria-pressed={quickSize === s} onClick={() => setQuickSize(s)} className={`h-10 w-12 rounded-xl text-sm font-bold ${quickSize === s ? "bg-[#4a0626] text-white" : "bg-gray-100"}`}>{s}</button>))}</div>
+                {!quickSize && <p className="mt-2 text-xs font-semibold text-[#c40e5c]">{t("Select a size before adding to your bag.")}</p>}
+                <a href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-semibold text-[#229ED9] underline">{t("Need help with sizing? Message us on Telegram.")}</a>
+              </div>
               <div className="mt-4 flex items-center gap-3"><div className="flex items-center rounded-full border border-pink-200"><button onClick={() => setQuickQty(Math.max(1, quickQty - 1))} className="px-3 py-2 font-bold">−</button><span className="w-8 text-center font-bold">{quickQty}</span><button onClick={() => setQuickQty(quickQty + 1)} className="px-3 py-2 font-bold">+</button></div><div><span className="font-serif-d text-2xl font-black text-[#c40e5c]">{money(qi.price * quickQty)}</span>{qi.oldPrice && <span className="ml-2 text-sm text-gray-400 line-through">{money(qi.oldPrice * quickQty)}</span>}</div></div>
               <div className="mt-5 grid grid-cols-2 gap-2">
-                <button onClick={() => { addToCart(qi.id, quickSize, quickQty); setQuick(null); setCartOpen(true); }} className="rounded-full bg-[#c40e5c] py-3 text-sm font-extrabold text-white disabled:opacity-50" disabled={qi.stock === 0}>{qi.stock === 0 ? "Sold out" : "Add to Bag 🛒"}</button>
-                <button onClick={() => { addToCart(qi.id, quickSize, quickQty); setQuick(null); setCheckoutOpen(true); setStep(1); setOrderResult(null); }} className="rounded-full bg-[#4a0626] py-3 text-sm font-extrabold text-white">{t("Buy Now ⚡")}</button>
+                <button onClick={() => { if (addToCart(qi.id, quickSize, quickQty)) { setQuick(null); setCartOpen(true); } }} className="rounded-full bg-[#c40e5c] py-3 text-sm font-extrabold text-white disabled:opacity-50" disabled={qi.stock === 0 || !quickSize}>{qi.stock === 0 ? t("Sold out") : t("Add to Bag 🛒")}</button>
+                <button onClick={() => { if (addToCart(qi.id, quickSize, quickQty)) { setQuick(null); setCheckoutOpen(true); setStep(1); setOrderResult(null); } }} disabled={!quickSize || qi.stock === 0} className="rounded-full bg-[#4a0626] py-3 text-sm font-extrabold text-white disabled:opacity-50">{t("Buy Now ⚡")}</button>
               </div>
               <div className="mt-4 rounded-2xl bg-[#fff3ef] p-3 text-xs text-[#7a0a3d]">{`🚚 Addis ${SITE.delivery.addis} ETB • Other cities ${SITE.delivery.other} ETB • 💵 ${PAYMENTS.map((x) => x.id).join(" / ")}`}{SITE.exchange ? ` • ↩️ ${SITE.exchange}` : ""}</div>
             </div>
@@ -866,6 +842,13 @@ export default function MihretApp() {
                   ))}
                 </div>
                 <div className="mt-3 rounded-2xl bg-gray-50 p-3.5 text-xs leading-relaxed text-gray-600">ℹ️ {t(PAYMENTS.find((p) => p.id === payMethod)?.how ?? "")}</div>
+                <p className="mt-2 text-xs leading-relaxed text-[#7a0a3d]">
+                  {payMethod === "Cash on Delivery"
+                    ? t("We will call to confirm your cash-on-delivery order.")
+                    : payMethod === "Chapa"
+                      ? t("Your order will be confirmed after secure payment.")
+                      : t("Manual transfer orders are confirmed after we verify payment. Send the receipt on Telegram.")}
+                </p>
                 {payMethod !== "Cash on Delivery" && payMethod !== "Chapa" && (
                   <input value={payPhone} onChange={(e) => setPayPhone(e.target.value)} placeholder={`Your ${payMethod} phone number`} inputMode="tel" className="mt-3 w-full rounded-2xl border border-pink-200 px-4 py-3 text-sm outline-none focus:border-[#c40e5c]" />
                 )}

@@ -15,8 +15,6 @@ export const SITE = {
     customers: env(process.env.NEXT_PUBLIC_STAT_CUSTOMERS),
     cities: env(process.env.NEXT_PUBLIC_STAT_CITIES),
   },
-  // Testimonials are hidden unless you set this to "1" AND replace the sample text with real ones
-  showReviews: process.env.NEXT_PUBLIC_SHOW_REVIEWS === "1",
   // Optional notes under the delivery prices and your exchange policy. Empty = not shown. Only write what is true.
   deliveryNoteAddis: env(process.env.NEXT_PUBLIC_DELIVERY_NOTE_ADDIS),
   deliveryNoteOther: env(process.env.NEXT_PUBLIC_DELIVERY_NOTE_OTHER),

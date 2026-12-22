@@ -19,7 +19,7 @@ export const products = pgTable("products", {
   category: text("category").notNull(),
   image: text("image").notNull(),
   sizes: jsonb("sizes").$type<string[]>().default(["S", "M", "L", "XL"]),
-  rating: text("rating").default("4.8"),
+  rating: text("rating"),
   reviewsCount: integer("reviews_count").default(0),
   isNew: boolean("is_new").default(false),
   isBestSeller: boolean("is_best_seller").default(false),

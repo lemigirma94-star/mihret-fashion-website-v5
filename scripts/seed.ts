@@ -21,8 +21,6 @@ async function main() {
         category: p.category,
         image: p.image,
         sizes: p.sizes,
-        rating: String(p.rating ?? 0),
-        reviewsCount: p.reviews ?? 0,
         isNew: !!p.isNew,
         isBestSeller: !!p.isBestSeller,
         stock: DEFAULT_STOCK,

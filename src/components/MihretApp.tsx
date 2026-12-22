@@ -422,7 +422,7 @@ export default function MihretApp() {
             { t: "Special Designs", img: "/images/dresses/sky-blue.jpg", c: "Premium Chiffon", d: "Sky blue & palm" },
           ].map((c) => (
             <button key={c.t} onClick={() => { setCat(c.c); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }} className="group relative h-72 overflow-hidden rounded-3xl text-left shadow-lg">
-              <img src={c.img} alt={c.t} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy" />
+              <img src={c.img} alt={c.t} className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-110 group-active:scale-105" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#7a0a3d]/85 via-[#c40e5c]/25 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5">
                 <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-orange-200">{t(c.d)}</div>
@@ -480,7 +480,7 @@ export default function MihretApp() {
               {filtered.map((p) => (
                 <div key={p.id} className="group overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-[0_10px_30px_rgba(196,14,92,.08)] transition hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(196,14,92,.18)]">
                   <div className="relative aspect-[3/4] overflow-hidden bg-pink-50">
-                    <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-108" />
+                    <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-300 active:scale-105 sm:group-hover:scale-108" />
                     <div className="absolute left-2.5 top-2.5 flex flex-col gap-1.5">
                       {p.stock === 0 ? <span className="rounded-full bg-gray-800 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">{t("Sold out")}</span>
                         : p.isBestSeller ? <span className="rounded-full bg-[#c40e5c] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">{t("Best Seller")}</span>
@@ -538,7 +538,7 @@ export default function MihretApp() {
             <div className="grid grid-cols-2 gap-3">
               {PRODUCTS.filter((p) => p.color === "white" && !p.netelaOf).slice(0, 2).concat(PRODUCTS.filter((p) => p.color === "red" && !p.netelaOf).slice(0, 2)).map((p) => (
                 <button key={p.id} onClick={() => { setQuick(p); setQuickSize("M"); setQuickQty(1); setWithNetela(false); }} className="group overflow-hidden rounded-2xl bg-white/10 backdrop-blur">
-                  <img src={p.image} alt={p.name} className="h-44 w-full object-cover object-top transition group-hover:scale-105 sm:h-52" loading="lazy" />
+                  <img src={p.image} alt={p.name} className="h-44 w-full object-cover object-top transition-transform duration-300 group-hover:scale-105 group-active:scale-105 sm:h-52" loading="lazy" />
                   <div className="p-3 text-left"><div className="truncate text-xs font-bold">{nm(p)}</div><div className="text-sm font-extrabold text-pink-200">{money(p.price)}</div></div>
                 </button>
               ))}
@@ -629,7 +629,7 @@ export default function MihretApp() {
             "/images/dress-red.jpg",
           ].map((src, i) => (
             <div key={i} className={`group relative overflow-hidden rounded-2xl ${i === 0 ? "col-span-2 row-span-2 h-72 sm:h-[380px]" : "h-36 sm:h-[184px]"}`}>
-              <img src={src} alt={`Gallery ${i + 1}`} className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-110" loading="lazy" />
+              <img src={src} alt={`Gallery ${i + 1}`} className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-110 group-active:scale-105" loading="lazy" />
               <div className="absolute inset-0 bg-[#c40e5c]/0 transition group-hover:bg-[#c40e5c]/30" />
             </div>
           ))}
